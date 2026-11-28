@@ -8,14 +8,14 @@
 
 ## スクリーンショット
 
-<img src="docs/screenshots/01-info.png" width="250" alt="情報タブ"> <img src="docs/screenshots/02-itinerary.png" width="250" alt="しおりタブ"> <img src="docs/screenshots/03-map.png" width="250" alt="地図タブ"> <img src="docs/screenshots/04-packing.png" width="250" alt="持ち物タブ"> <img src="docs/screenshots/05-settle.png" width="250" alt="精算タブ">
+<img src="docs/screenshots/01-info.png" width="170" alt="情報タブ"> <img src="docs/screenshots/02-itinerary.png" width="170" alt="しおりタブ"> <img src="docs/screenshots/03-map.png" width="170" alt="地図タブ"> <img src="docs/screenshots/04-packing.png" width="170" alt="持ち物タブ"> <img src="docs/screenshots/05-settle.png" width="170" alt="精算タブ">
 
 ## 始める前に必要なもの
 
 - **PC**（Windows / Mac）
 - **PC を操作できる AI エージェント**（ファイルの編集やコマンドの実行ができるタイプ。例: Claude Code、Cursor、Antigravity、Codex など）
   - ※ ブラウザの通常チャット（ChatGPT や Gemini のチャット画面など、PC を操作できないもの）だけでは、公開まで自動で進めることはできません
-- **Node.js 22.18 以上**（24 推奨。エージェントの作業環境に必要です。未導入でも大丈夫です。その場合、導入作業だけは案内に従って自分で行います（下の「3つだけ」の注記参照））
+- **Node.js 22.18 以上**（24 推奨。エージェントの作業環境に必要です。未導入でも大丈夫です。その場合、導入作業だけは案内に従って自分で行います。下の「3つだけ」の注記も参照してください）
 - **無料の Cloudflare アカウント**（まだ無くても大丈夫です。途中でエージェントが作り方を案内します。支払い方法の登録は不要です）
 - **ざっくりした旅行メモ**（行き先・日程・メンバー・泊まりたい場所など。決まっていない項目はエージェントが提案します）
 
