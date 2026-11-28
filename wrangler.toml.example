@@ -1,0 +1,21 @@
+# Trip Portal Template — Cloudflare Workers configuration (example)
+# Copy to wrangler.toml and replace every <PLACEHOLDER> (see AGENT_SETUP.md).
+name = "trip-portal"
+main = "src/worker.ts"
+compatibility_date = "2025-01-01"
+
+# Static frontend (static/ directory) served via Workers Assets.
+[assets]
+directory = "./static"
+binding = "ASSETS"
+
+# D1 database binding (data: members / expenses / payments)
+[[d1_databases]]
+binding = "DB"
+database_name = "<YOUR_D1_DATABASE_NAME>"
+database_id = "<YOUR_D1_DATABASE_ID>"
+
+# The trip config is passed to the Worker as a JSON string variable.
+# Generate it from config/trip.json — do NOT put any secret in this file.
+[vars]
+TRIP_CONFIG = "<CONTENTS_OF_CONFIG_TRIP_JSON_AS_A_SINGLE_LINE>"

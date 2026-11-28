@@ -1,0 +1,16 @@
+{
+  "description": "AIエージェントに作らせて使う旅行ポータル — テンプレート（デモは依存ゼロでローカル動作、本番は Cloudflare Workers + D1）",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "license": "MIT",
+  "name": "trip-portal-template",
+  "private": true,
+  "scripts": {
+    "demo": "node scripts/validate-config.mjs && node src/local-server.ts",
+    "setup": "node scripts/setup.mjs",
+    "validate": "node scripts/validate-config.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

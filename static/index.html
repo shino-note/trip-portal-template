@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>旅行ポータル（サンプル）</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#d9534f">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+</head>
+<body>
+<header>
+  <img id="hero" src="/assets/hero.png" alt="">
+  <div class="header-text">
+    <h1 id="trip-title">読み込み中…</h1>
+    <p id="trip-subtitle"></p>
+    <p id="trip-meta"></p>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button data-tab="info" class="active">情報</button>
+  <button data-tab="itinerary">しおり</button>
+  <button data-tab="map">地図</button>
+  <button data-tab="packing">持ち物</button>
+  <button data-tab="settle">精算</button>
+</nav>
+
+<main>
+  <section id="tab-info">
+    <div id="countdown"></div>
+    <h2>日程</h2>
+    <div id="itinerary"></div>
+    <h2>為替</h2>
+    <div id="fx" class="card"></div>
+    <h2>宿泊</h2>
+    <div id="lodging" class="card"></div>
+    <h2>スポット</h2>
+    <div id="spots"></div>
+    <h2>メンバー</h2>
+    <ul id="members"></ul>
+  </section>
+
+  <section id="tab-itinerary" hidden>
+    <h2>しおり</h2>
+    <div id="shiori-days"></div>
+    <h2>スポット投票</h2>
+    <p class="note">「行きたい」と思うスポットに投票できます。票数は全員で共有されます（自分の投票の記録はこの端末の中だけに保存されます）。</p>
+    <div id="shiori-spots"></div>
+  </section>
+
+  <section id="tab-map" hidden>
+    <h2>地図</h2>
+    <div id="map"></div>
+    <p id="map-fallback" class="note" hidden>地図ライブラリを読み込めませんでした。下の一覧のリンクから地図アプリで開けます。</p>
+    <p><button type="button" id="locate-btn" class="chip">📍 現在地を表示</button></p>
+    <div id="map-spots"></div>
+  </section>
+
+  <section id="tab-packing" hidden>
+    <h2>持ち物チェックリスト</h2>
+    <p class="note">チェックは全員で共有されます。準備できたらタップしてチェック。</p>
+    <div id="packing-progress"></div>
+    <div id="packing-list"></div>
+    <h2>ミッション</h2>
+    <div id="mission-list"></div>
+  </section>
+
+  <section id="tab-settle" hidden>
+    <h2>精算</h2>
+    <p id="settle-note" class="note"></p>
+    <div id="transfers"></div>
+    <h2>残高</h2>
+    <div id="balances"></div>
+    <h2>支出一覧</h2>
+    <div id="expenses"></div>
+    <h2>支出を追加</h2>
+    <form id="expense-form" class="card">
+      <label>内容 <input name="title" placeholder="例: 夕食"></label>
+      <label>カテゴリ <input name="category" value="食費"></label>
+      <div class="field"><span class="field-label">払った人</span><div id="payer-chips" class="chip-row"></div></div>
+      <label>金額（₩） <input name="amount" type="number" min="1" inputmode="decimal"></label>
+      <label>日付 <input name="spent_on" type="date"></label>
+      <div class="field"><span class="field-label">割り勘する人</span>
+        <div class="chip-row"><button type="button" id="split-all" class="chip preset">全員</button></div>
+        <div id="split-chips" class="chip-row"></div>
+      </div>
+      <p id="expense-error" class="error" hidden></p>
+      <button type="submit">追加する</button>
+    </form>
+  </section>
+
+</main>
+
+<button id="chat-open">チャット</button>
+<aside id="chat-panel" hidden>
+  <div class="chat-head">
+    <strong>旅行アシスタント</strong>
+    <button id="chat-close" aria-label="閉じる">×</button>
+  </div>
+  <p class="demo-label" id="chat-mode-label">デモ用ダミー応答（設定から自分の API キーを接続できます）</p>
+  <details id="chat-settings">
+    <summary>AIチャット設定（BYOK）</summary>
+    <p class="note">自分の API キーを入れると、本物の AI がこのポータルの旅行データを踏まえて答えます。キーは <strong>この端末の中にだけ</strong> 保存され、このポータルのサーバーには送られません（ブラウザから AI 提供元へ直接つなぎます）。</p>
+    <p class="note">⚠️ プライバシー注意: 有効にすると、あなたの質問と一緒に <strong>このポータルの旅行データ（日程・宿泊・精算など）が、接続先の外部 AI プロバイダへ送信されます</strong>。共有・共用の端末で使った場合は、使い終わったら上の「キーを削除」でキーを消してください。</p>
+    <label>接続先（OpenAI互換APIのベースURL）
+      <input id="byok-endpoint" placeholder="https://api.openai.com/v1" autocomplete="off">
+    </label>
+    <label>モデル名
+      <input id="byok-model" placeholder="gpt-4o-mini" autocomplete="off">
+    </label>
+    <label>APIキー
+      <input id="byok-key" type="password" placeholder="sk-..." autocomplete="off">
+    </label>
+    <label class="checkline"><input type="checkbox" id="byok-enabled"> AIチャットを有効にする</label>
+    <p>
+      <button type="button" id="byok-save">保存</button>
+      <button type="button" id="byok-clear">キーを削除</button>
+      <span id="byok-status" class="note"></span>
+    </p>
+  </details>
+  <div id="chat-log"></div>
+  <form id="chat-form">
+    <input name="message" placeholder="例：精算はどうなってる？" autocomplete="off">
+    <button type="submit">送信</button>
+  </form>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script src="/app.js"></script>
+</body>
+</html>

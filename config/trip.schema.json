@@ -1,0 +1,219 @@
+{
+  "$defs": {
+    "money": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "decimals": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "symbol": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "symbol",
+        "decimals"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "chat": {
+      "properties": {
+        "byok_provider": {
+          "type": "string"
+        },
+        "default_enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "byok_provider",
+        "default_enabled"
+      ],
+      "type": "object"
+    },
+    "currency": {
+      "properties": {
+        "fx_rate_to_home": {
+          "type": "number"
+        },
+        "home": {
+          "$ref": "#/$defs/money"
+        },
+        "local": {
+          "$ref": "#/$defs/money"
+        },
+        "settlement_rounding": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "home",
+        "local",
+        "fx_rate_to_home"
+      ],
+      "type": "object"
+    },
+    "features": {
+      "properties": {
+        "llm_chat": {
+          "type": "boolean"
+        },
+        "payment_tracking": {
+          "type": "boolean"
+        },
+        "settlement": {
+          "type": "boolean"
+        },
+        "packing": {
+          "type": "boolean"
+        },
+        "itinerary": {
+          "type": "boolean"
+        },
+        "map": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "settlement",
+        "payment_tracking",
+        "llm_chat",
+        "packing",
+        "itinerary",
+        "map"
+      ],
+      "type": "object"
+    },
+    "members": {
+      "items": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "trip": {
+      "properties": {
+        "dates": {
+          "properties": {
+            "end": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "start": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "type": "object"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "destination",
+        "dates",
+        "timezone"
+      ],
+      "type": "object"
+    },
+    "packing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "category",
+          "items"
+        ]
+      }
+    },
+    "missions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      }
+    },
+    "design": {
+      "type": "object",
+      "properties": {
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hero_image_url": {
+          "type": "string"
+        },
+        "expense_example": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "trip",
+    "currency",
+    "members",
+    "features",
+    "chat"
+  ],
+  "title": "Trip Portal Config",
+  "type": "object"
+}
