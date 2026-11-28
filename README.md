@@ -6,6 +6,8 @@
 
 もともとは個人的な旅行のために運用していた非公開の旅行ポータルをヒントに、ゼロから作り直した汎用テンプレートです。サンプルデータはすべて架空のものです。
 
+開発の経緯と設計の意図は Qiita 記事で紹介しています：[AIエージェントにデプロイさせる旅行ポータル「trip-portal-template」を公開しました](https://qiita.com/shino-note/items/59cad1782cfe102aabbf)
+
 ## スクリーンショット
 
 <img src="docs/screenshots/01-info.png" width="170" alt="情報タブ"> <img src="docs/screenshots/02-itinerary.png" width="170" alt="しおりタブ"> <img src="docs/screenshots/03-map.png" width="170" alt="地図タブ"> <img src="docs/screenshots/04-packing.png" width="170" alt="持ち物タブ"> <img src="docs/screenshots/05-settle.png" width="170" alt="精算タブ">
