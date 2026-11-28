@@ -63,7 +63,11 @@ async function loadInfo() {
   document.title = config.trip.title;
   // Per-trip design (config.design): theme color, hero image, expense example.
   const dz = config.design || {};
-  if (dz.accent) document.documentElement.style.setProperty("--accent", dz.accent);
+  if (dz.accent) {
+    document.documentElement.style.setProperty("--accent", dz.accent);
+    const tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.setAttribute("content", dz.accent);
+  }
   if (dz.hero_image_url) $("#hero").src = dz.hero_image_url;
   if (dz.expense_example) {
     const ti = document.querySelector('#expense-form input[name="title"]');
@@ -91,7 +95,15 @@ async function loadInfo() {
   $("#countdown").innerHTML = `<div class="card countdown-card">${cd}<br><small class="note">${esc(config.trip.dates.start)} 〜 ${esc(config.trip.dates.end)}（${esc(config.trip.dates.label || "")}）・ ${esc(config.trip.destination)}</small></div>`;
   // FX card: current rate (config value, or the site-side override) +
   // best-effort live rate from a public no-key API + an inline rate editor.
+  // Domestic trips (local currency == home currency) have no FX to show:
+  // hide the whole section, heading included.
   const cur = config.currency;
+  const sameCurrency = cur.local.code === cur.home.code;
+  if (sameCurrency) {
+    const fxEl = $("#fx");
+    fxEl.hidden = true;
+    if (fxEl.previousElementSibling) fxEl.previousElementSibling.hidden = true;
+  } else {
   $("#fx").innerHTML = `<p>設定レート： 1 ${esc(cur.local.code)} = ${cur.fx_rate_to_home} ${esc(cur.home.code)}</p>
     <p>${esc(cur.local.symbol)}10,000 ≒ ${esc(cur.home.symbol)}${Math.round(10000 * cur.fx_rate_to_home).toLocaleString("ja-JP")} ／ ${esc(cur.home.symbol)}10,000 ≒ ${esc(cur.local.symbol)}${Math.round(10000 / cur.fx_rate_to_home).toLocaleString("ja-JP")}</p>
     <p class="note" id="fx-live">実勢レートを取得中…</p>
@@ -122,6 +134,7 @@ async function loadInfo() {
       else el.hidden = true;
     })
     .catch(() => { const el = $("#fx-live"); if (el) el.hidden = true; });
+  }
   if (config.lodging) $("#lodging").innerHTML = `<h3>${esc(config.lodging.name)}</h3><p>${esc(config.lodging.area)}</p><p class="note">${esc(config.lodging.note)}</p>`;
   $("#spots").innerHTML = (config.spots || []).map((s) => `<div class="card"><h3>${esc(s.name)}</h3><p>${esc(s.note)}</p></div>`).join("");
   $("#members").innerHTML = members.map((m) => `<li>${esc(m.name)}（${esc(m.id)}）</li>`).join("");
@@ -146,14 +159,18 @@ async function loadSettle() {
   const dec = (CFG && CFG.currency && CFG.currency.local.decimals) || 0;
   const home = s.home_currency || (CFG && CFG.currency && CFG.currency.home) || { code: "JPY", decimals: 0, symbol: "¥" };
   const toHome = (minorLocal) => Math.round((minorLocal / 10 ** dec) * s.fx_rate_to_home * 10 ** (home.decimals || 0));
-  $("#settle-note").textContent =
-    `精算は ${s.currency} 建て。送金金額は ${fmtNum(s.rounding, dec)} ${s.currency} 単位に四捨五入し、端数（${fmtNum(s.rounding, dec)} ${s.currency} 未満）は切り捨て扱いです。` +
-    `参考レート: 1 ${s.currency} ≒ ${home.symbol}${s.fx_rate_to_home}`;
+  const sameCurrency = s.currency === home.code;
+  const noteMain = s.rounding === 1 && dec === 0
+    ? `精算は ${s.currency} 建て。割り切れない端数は先頭のメンバーから ${fmtNum(1, dec)} ${s.currency} ずつ配分して、合計を一致させます。`
+    : `精算は ${s.currency} 建て。送金金額は ${fmtNum(s.rounding, dec)} ${s.currency} 単位に四捨五入し、端数（${fmtNum(s.rounding, dec)} ${s.currency} 未満）は切り捨て扱いです。`;
+  $("#settle-note").textContent = sameCurrency
+    ? noteMain
+    : noteMain + `参考レート: 1 ${s.currency} ≒ ${home.symbol}${s.fx_rate_to_home}`;
   $("#transfers").innerHTML = s.transfers.length ? s.transfers.map((t) => `
     <div class="card transfer">
       <div><strong>${esc(t.from_name)}</strong> → <strong>${esc(t.to_name)}</strong><br>
       <span class="badge ${t.paid ? "paid" : "unpaid"}">${t.paid ? "支払い済み" + (t.paid_at ? "（" + new Date(t.paid_at).toLocaleString("ja-JP") + "）" : "") : "未払い"}</span></div>
-      <div class="amt">${fmt(t.amount, sym, dec)}<small>≒ ${fmt(toHome(t.amount), home.symbol, home.decimals || 0)}</small></div>
+      <div class="amt">${fmt(t.amount, sym, dec)}${sameCurrency ? "" : `<small>≒ ${fmt(toHome(t.amount), home.symbol, home.decimals || 0)}</small>`}</div>
       <button class="toggle" data-key="${esc(t.key)}" data-paid="${t.paid}">${t.paid ? "未払いに戻す" : "支払い済みにする"}</button>
     </div>`).join("") : `<div class="card">精算が必要な送金はありません。</div>`;
   document.querySelectorAll("button.toggle").forEach((b) => b.addEventListener("click", async () => {

@@ -21,15 +21,30 @@ export const SAMPLE_EXPENSES: Expense[] = [
   { id: "e10", title: "タクシー（弘大→ホテル）", category: "交通", payer_id: "m5", amount: 23000, currency: "KRW", split_member_ids: ALL, spent_on: "2027-03-14", created_at: T },
 ];
 
+// The bundled sample trip is identified strictly: currency, member ids,
+// member names AND the sample title must all match. A real trip that merely
+// shares the currency/member-id shape (e.g. a genuine 5-person Korea trip
+// using m1..m5) must NOT be mistaken for the sample.
+const SAMPLE_TITLE = "ソウル2泊3日の旅（サンプル）";
+const SAMPLE_MEMBER_NAMES: Record<string, string> = {
+  m1: "高橋健一", m2: "佐藤美咲", m3: "鈴木翔太", m4: "田中由紀", m5: "伊藤大輔",
+};
+
+export function isSampleTrip(config: TripConfig): boolean {
+  return config.currency.local.code === "KRW"
+    && config.trip.title === SAMPLE_TITLE
+    && ALL.every((id) => config.members.some((m) => m.id === id && m.name === SAMPLE_MEMBER_NAMES[id]));
+}
+
 export async function seed(store: Store, config: TripConfig): Promise<void> {
   await store.init();
   await store.clearAll();
   for (const m of config.members) await store.insertMember(m);
   // The sample expenses belong to the Seoul sample trip only. When the
-  // config has been rewritten for another trip (different currency or
-  // member set), start with no expenses — the same as production.
-  const isSampleTrip = config.currency.local.code === "KRW" && ALL.every((id) => config.members.some((m) => m.id === id));
-  if (isSampleTrip) {
+  // config has been rewritten for another trip, start with no expenses —
+  // the same as production.
+  const sampleTrip = isSampleTrip(config);
+  if (sampleTrip) {
     for (const e of SAMPLE_EXPENSES) await store.insertExpense(e);
     // Seed a MIXED paid/unpaid settlement state: mark the first computed
     // transfer as already paid (with a timestamp), leave the rest unpaid.
@@ -46,8 +61,9 @@ export async function seed(store: Store, config: TripConfig): Promise<void> {
     }
   }
   // Seed a couple of packing checks so the shared checklist shows its
-  // checked state (and progress bar) in the demo.
-  if (config.features.packing) {
+  // checked state (and progress bar) in the demo. Sample trip only: a
+  // custom trip must start with everything unchecked.
+  if (sampleTrip && config.features.packing) {
     const first = config.packing?.[0];
     if (first?.items[0]) await store.setCheck(`pack:${first.category}:${first.items[0]}`, true);
     if (first?.items[1]) await store.setCheck(`pack:${first.category}:${first.items[1]}`, true);
